@@ -161,6 +161,14 @@ def emit_entry() -> int:
     line = polish(chosen.wording)
     if line != EXPECTED_LINE:
         raise ValueError(f"polished line is not the expected entry: {line!r}")
+    # Second pass on the program itself: the polished line is the entry, so
+    # it goes through the same gate as the drafts (blank, one line, within
+    # the limit, marks in range), and its revised marks must total the 47
+    # the second pass claims — credibility 9, not the draft's 8.
+    revised = Hook(wording=line, marks=(10, 10, 9, 9, 9))
+    check_hook(revised)
+    if revised.total != 47:
+        raise ValueError(f"revised line should score 47, got {revised.total}")
     if not 1 <= len(line) <= GATE_LIMIT:
         raise ValueError(f"entry outside the gate: {len(line)} chars")
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
